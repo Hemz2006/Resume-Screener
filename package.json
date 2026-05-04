@@ -1,0 +1,12 @@
+{
+  "name": "resume-screener",
+  "version": "1.0.0",
+  "description": "AI-Powered Resume Screener — MERN Stack",
+  "scripts": {
+    "install:all": "cd server && npm install && cd ../client && npm install",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm start",
+    "start:server": "cd server && npm start",
+    "start:client": "cd client && npm start"
+  }
+}

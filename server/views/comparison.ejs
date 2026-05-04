@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparison Report — <%= job.title %></title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;1,400&family=Mulish:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Mulish', sans-serif; background: #f4f3ef; color: #161514; padding: 48px 32px; }
+
+    .page { max-width: 900px; margin: 0 auto; }
+
+    /* Header */
+    .report-header { border-bottom: 2px solid #161514; padding-bottom: 20px; margin-bottom: 36px; }
+    .report-header h1 { font-family: 'Spectral', serif; font-size: 30px; font-weight: 400; letter-spacing: -0.5px; }
+    .report-header .meta { font-size: 13px; color: #888; margin-top: 6px; display: flex; gap: 24px; flex-wrap: wrap; }
+    .report-header .meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* Stats row */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+    .stat-card { background: #fff; border: 1px solid #e5e2da; border-radius: 6px; padding: 18px 20px; }
+    .stat-card .num { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 500; }
+    .stat-card .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #999; margin-top: 4px; }
+
+    /* Section titles */
+    .section-title { font-family: 'Spectral', serif; font-size: 18px; font-weight: 400; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #e5e2da; }
+
+    /* Top candidates */
+    .top-grid { display: flex; flex-direction: column; gap: 8px; margin-bottom: 36px; }
+    .top-card { display: grid; grid-template-columns: 28px 1fr 60px 40px; gap: 12px; align-items: center; background: #fff; border: 1px solid #e5e2da; border-radius: 6px; padding: 14px 16px; }
+    .rank-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #bbb; }
+    .cand-name { font-size: 14px; font-weight: 600; }
+    .cand-sub { font-size: 11px; color: #999; margin-top: 2px; }
+    .score-display { text-align: right; }
+    .score-big { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 500; }
+    .score-bar { height: 3px; background: #ede9e0; border-radius: 2px; margin-top: 5px; }
+    .score-fill { height: 100%; border-radius: 2px; }
+    .grade-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; }
+
+    /* Full table */
+    .full-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e2da; border-radius: 6px; overflow: hidden; margin-bottom: 36px; font-size: 13px; }
+    .full-table th { background: #f8f7f3; text-align: left; padding: 10px 14px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #999; border-bottom: 1px solid #e5e2da; }
+    .full-table td { padding: 12px 14px; border-bottom: 1px solid #f0ede6; vertical-align: top; }
+    .full-table tr:last-child td { border-bottom: none; }
+    .full-table tr:hover td { background: #faf9f6; }
+    .tag { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; margin: 1px; }
+    .tag-match { background: #e6f4ec; color: #1a6b3a; }
+    .tag-miss  { background: #fce8e8; color: #b00; }
+    .fb-pos { color: #1a6b3a; font-weight: 600; }
+    .fb-neg { color: #b00;    font-weight: 600; }
+    .fb-none{ color: #bbb; }
+
+    /* Grade dist */
+    .grade-dist { display: flex; gap: 10px; margin-bottom: 36px; }
+    .grade-bar-wrap { flex: 1; background: #fff; border: 1px solid #e5e2da; border-radius: 6px; padding: 16px; text-align: center; }
+    .grade-bar-num { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 500; }
+    .grade-letter { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #999; margin-top: 4px; }
+
+    /* Footer */
+    .report-footer { text-align: center; font-size: 12px; color: #bbb; border-top: 1px solid #e5e2da; padding-top: 20px; margin-top: 8px; }
+
+    /* Score colours (inline via EJS) */
+    .score-a { color: #1a6b3a; } .fill-a { background: #1a6b3a; }
+    .score-b { color: #1a4d8a; } .fill-b { background: #1a4d8a; }
+    .score-c { color: #7a5200; } .fill-c { background: #7a5200; }
+    .score-d { color: #9c1a1a; } .fill-d { background: #9c1a1a; }
+    .score-f { color: #aaa;     } .fill-f { background: #aaa;    }
+
+    @media print {
+      body { background: #fff; }
+      .stat-card, .top-card, .full-table { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ────────────────────────────────────────────────────────────── -->
+  <div class="report-header">
+    <h1>Candidate Comparison Report</h1>
+    <div class="meta">
+      <span>📋 <strong><%= job.title %></strong></span>
+      <% if (job.location) { %><span>📍 <%= job.location %></span><% } %>
+      <span>🎯 <%= job.experienceLevel %></span>
+      <span>🕐 Generated <%= generatedAt %></span>
+    </div>
+  </div>
+
+  <!-- ── Summary stats ──────────────────────────────────────────────────────── -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="num"><%= resumes.length %></div>
+      <div class="lbl">Total Screened</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= avgScore %></div>
+      <div class="lbl">Avg Match Score</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= feedbackStats.positive %></div>
+      <div class="lbl">Marked Positive</div>
+    </div>
+    <div class="stat-card">
+      <div class="num"><%= feedbackStats.pending %></div>
+      <div class="lbl">Awaiting Review</div>
+    </div>
+  </div>
+
+  <!-- ── Grade distribution ─────────────────────────────────────────────────── -->
+  <h2 class="section-title">Grade Distribution</h2>
+  <div class="grade-dist">
+    <% ['A','B','C','D','F'].forEach(function(g) { %>
+    <div class="grade-bar-wrap">
+      <div class="grade-bar-num score-<%= g.toLowerCase() %>"><%= gradeDistribution[g] %></div>
+      <div class="grade-letter">Grade <%= g %></div>
+    </div>
+    <% }); %>
+  </div>
+
+  <!-- ── Top 5 candidates ───────────────────────────────────────────────────── -->
+  <h2 class="section-title">Top Candidates</h2>
+  <div class="top-grid">
+    <% top5.forEach(function(r, i) {
+       var gc = r.grade === 'A' ? 'a' : r.grade === 'B' ? 'b' : r.grade === 'C' ? 'c' : r.grade === 'D' ? 'd' : 'f';
+    %>
+    <div class="top-card">
+      <span class="rank-num">#<%= i+1 %></span>
+      <div>
+        <div class="cand-name"><%= r.candidateName %></div>
+        <div class="cand-sub"><%= r.experienceYears %> · <%= (r.summary || '').split('.')[0] %></div>
+      </div>
+      <div class="score-display">
+        <div class="score-big score-<%= gc %>"><%= r.score %></div>
+        <div class="score-bar"><div class="score-fill fill-<%= gc %>" style="width:<%= r.score %>%"></div></div>
+      </div>
+      <div class="grade-circle" style="background:<%= gc==='a'?'#1a6b3a':gc==='b'?'#1a4d8a':gc==='c'?'#7a5200':gc==='d'?'#9c1a1a':'#aaa' %>">
+        <%= r.grade %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+
+  <!-- ── Full ranking table ─────────────────────────────────────────────────── -->
+  <h2 class="section-title">All Candidates</h2>
+  <table class="full-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Candidate</th>
+        <th>Score</th>
+        <th>Grade</th>
+        <th>Exp.</th>
+        <th>Matched Skills</th>
+        <th>Missing</th>
+        <th>Feedback</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% resumes.forEach(function(r, i) { %>
+      <tr>
+        <td><%= i+1 %></td>
+        <td>
+          <strong><%= r.candidateName %></strong><br/>
+          <small style="color:#888"><%= r.summary %></small>
+        </td>
+        <td><strong><%= r.score %></strong>/100</td>
+        <td><strong><%= r.grade %></strong></td>
+        <td><%= r.experienceYears %></td>
+        <td>
+          <% (r.matchedSkills || []).forEach(function(s) { %>
+            <span class="tag tag-match"><%= s %></span>
+          <% }); %>
+        </td>
+        <td>
+          <% (r.missingSkills || []).forEach(function(s) { %>
+            <span class="tag tag-miss"><%= s %></span>
+          <% }); %>
+        </td>
+        <td>
+          <% if (r.recruiterFeedback === 'positive') { %>
+            <span class="fb-pos">✓ Good</span>
+          <% } else if (r.recruiterFeedback === 'negative') { %>
+            <span class="fb-neg">✗ Poor</span>
+          <% } else { %>
+            <span class="fb-none">–</span>
+          <% } %>
+        </td>
+      </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <!-- ── Skills required ────────────────────────────────────────────────────── -->
+  <h2 class="section-title">Required Skills</h2>
+  <div style="margin-bottom:36px">
+    <% (job.requiredSkills || []).forEach(function(s) { %>
+      <span class="tag tag-match" style="font-size:12px;padding:4px 12px;margin:3px"><%= s %></span>
+    <% }); %>
+  </div>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+  <div class="report-footer">
+    ResumeScreen · AI-Powered Candidate Report · Generated <%= generatedAt %>
+  </div>
+
+</div>
+</body>
+</html>
